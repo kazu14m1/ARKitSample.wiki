@@ -1,3 +1,8 @@
+# 3D素材
+
+* scn（SceneKit file format）は、deaファイルを用意して読み込ませる形が良さそう。
+  * deaファイルは[Blender](https://www.blender.org/)で生成？
+
 # 平面検知
 
 ```
@@ -11,3 +16,5 @@
         planeAnchor.updatePlaneNode(on: node)
     }
 ```
+
+# NodeへのObjectの設置
