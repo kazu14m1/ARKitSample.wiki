@@ -57,7 +57,39 @@
 
 # 当たり判定
 
+```swift
+    // 画面のタッチを取得
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first else {return}
+        let pos = touch.location(in: sceneView)
+
+        guard let anchors = sceneView.session.currentFrame?.anchors else {return false}
+
+        let hitTestOptions = [SCNHitTestOption: Any]()
+        let results: [SCNHitTestResult] = sceneView.hitTest(pos, options: hitTestOptions)
+
+        for anchor in anchors {
+            // 各Nodeを取得
+            guard let node = sceneView.node(for: anchor) else {continue}
+            
+            for child in node.childNodes {
+                guard let virtualNode = child as? VirtualObjectNode else {continue}
+                for result in results {
+                    for virtualChild in virtualNode.childNodes {
+                        guard virtualChild == result.node else {continue}
+                        // nodeに対して何かやる。
+                        virtualNode.xxx()
+                        break;
+                    }
+                }
+            }
+        }
+    }
+```
+
 # 長さ測定
+
+当たり判定をした場所にたいして、カメラからの距離。NodeとNodeの距離を測ることができる
 
 # CoreMLとの併用
 
