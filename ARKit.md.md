@@ -91,6 +91,41 @@
 
 当たり判定をした場所にたいして、カメラからの距離。NodeとNodeの距離を測ることができる
 
+```swift
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let touch = touches.first else {return}
+        let pos = touch.location(in: sceneView)
+        
+        if let endNode = endNode {
+            endNode.removeFromParentNode()
+            lineNode?.removeFromParentNode()
+        }
+        
+        hitTest(pos)
+    }
+
+    private func hitTest(_ pos: CGPoint) {
+        // SCNHitTestResultを取り出す
+        let results = sceneView.hitTest(pos, types: [.existingPlane])
+        guard let result = results.first else {return}
+        // result.distanceとかやるとカメラからの距離
+        let hitPos = result.worldTransform.position()
+        
+        if let startNode = startNode {
+            endNode = putSphere(at: hitPos, color: UIColor.green)
+            guard let endNode = endNode else {fatalError()}
+            
+            let distance = (endNode.position - startNode.position).length()
+            print("distance: \(distance) [m]")
+        } else {
+            let node = SCNNode.init()
+            sceneView.scene.rootNode.addChildNode(node)
+            node.position = pos
+            startNode = node
+        }
+    }
+```
+
 # CoreMLとの併用
 
 # 顔検出
