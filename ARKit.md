@@ -128,4 +128,58 @@
 
 # CoreMLとの併用
 
+- CoreMLは学習済みモデルをプロジェクトの`mlmodels`以下に配置する必要がある
+  - `xxx.mlmodel`を置くと`xxx.swift`が自動生成されて参照できるようになる
+- 学習済みモデルは [こちら](https://developer.apple.com/machine-learning/)から
+  - [CoreML Tool](https://pypi.python.org/pypi/coremltools):python
+  - [TensorFlowからのCoreML Converter](https://github.com/tf-coreml/tf-coreml)
+
+
+## 使い方
+
+`VNCoreMLModel`を保持するオブジェクトを宣言
+```swift
+private var model: VNCoreMLModel!
+```
+
+`VNCoreMLRequest`に対して、学習済みデータをセットした`VNCoreMLModel`と、計算処理が完了した後に実行される`VNRequestCompletionHandler`型のハンドラを渡す。  
+↓の例は`request.results`の中から、第一候補を表示する
+```swift
+model = try! VNCoreMLModel(for: Inceptionv3().model)
+let coremlRequest = VNCoreMLRequest(model: model, completionHandler: { (request, error) in
+    guard let observations = request.results as? [VNClassificationObservation] else { fatalError() }
+    guard let best = observations.first else { fatalError() }
+
+    DispatchQueue.main.async {
+        self.xxxLabel.text = "Classification: \"\(best.identifier)\" Confidence: \(best.confidence)"
+    }
+})
+```
+
+利用するには、画像を指定し、`VNImageRequestHandler`に渡し、`handler`に対して、上記で作成した`VNCoreMLRequest`を渡すことで画像認識を行う。
+```
+// SceneViewの現在のFrameから画像を取り出す
+guard let imageBuffer = self.sceneView.session.currentFrame?.capturedImage else {return}
+
+// 取り出した画像をVNImageRequestHandlerに入れる
+let handler = VNImageRequestHandler(cvPixelBuffer: imageBuffer)
+do {
+    // 上記のcoremlRequestを入れて
+    try handler.perform([coremlRequest])
+} catch {
+    print(error)
+}
+```
+
+- 参考
+  - https://tech.recruit-mp.co.jp/mobile/ios-11-vision-framework/
+  - https://developer.apple.com/documentation/vision/vnimagerequesthandler
+  - https://qiita.com/shu223/items/e200e379e34629018dca
+
 # 顔検出
+
+
+# 参考
+
+- https://developer.apple.com/documentation/coreml
+- http://d.hatena.ne.jp/shu223/20170920/1505870294
