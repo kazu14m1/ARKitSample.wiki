@@ -176,10 +176,60 @@ do {
   - https://developer.apple.com/documentation/vision/vnimagerequesthandler
   - https://qiita.com/shu223/items/e200e379e34629018dca
 
-# 顔検出
-
-
 # 参考
 
 - https://developer.apple.com/documentation/coreml
 - http://d.hatena.ne.jp/shu223/20170920/1505870294
+
+# おまけ
+
+## Vision Framework
+
+* 顔認識ができたり、文字認識ができたり、QRコード認識ができたり、オブジェクトトラッキングができたりするっぽい
+
+### 顔認識サンプル
+
+```swift
+import Vision
+
+// 顔認識してほしい画像を指定
+private let originalImage = UIImage(named: "xxxxxx")
+ 
+func faceDetection() {
+    // 顔認識のリクエスト
+    let request = VNDetectFaceRectanglesRequest { (request, error) in
+        // 認識された結果がobservationに入ってくる
+        for observation in request.results as! [VNFaceObservation] {
+            print(observation)
+        }
+    }
+ 
+    // originalImage: CGImageにして
+    if let cgImage = self.originalImage?.cgImage {
+        // RequestHandlerを生成
+        let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+        // RequestHandlerにVNDetectFaceRectanglesRequestを渡す
+        try? handler.perform([request])
+    }
+}
+```
+
+## Vision & CoreML
+
+* Vision FrameworkとCoreMLの組み合わせで画像認識ができたりする。上記ソースコードでいうと、`VNDetectFaceRectanglesRequest`の代わりに、`VNCoreMLRequest`を生成する。
+
+```swift
+let request: VNCoreMLRequest = {
+    do {
+        let model = try VNCoreMLModel(for: {CoreML　Model}().model)
+        return VNCoreMLRequest(model: model, completionHandler: self.handleClassification)
+    } catch {
+        fatalError("can't load Vision ML model: \(error)")
+    }
+}()
+```
+
+## 参考
+
+- https://developer.apple.com/documentation/vision
+- https://dev.classmethod.jp/smartphone/iphone/ios-11-vision/
